@@ -1,45 +1,46 @@
-# print("hi")
+'''This loads an image!'''
 
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-
-'''
-This is the CIFAR 10-batch which contains 60k images. This is batch 1 which only contains 10k images
-which means there will be 1k images per category
-'''
 import pandas as pd
+class CIFAR():
+    def __init__ (self, index):
+        self.index = index
+        self.headers = self.unpickle("C:/Users/fredy/Downloads/Zhang, Qin/cifar-10-batches-py/batches.meta")
+        self.data = self.unpickle(f'C:/Users/fredy/Downloads/Zhang, Qin/cifar-10-batches-py/data_batch_{self.index}')
+        self.header_arr = self.headers[b'label_names'] #[b'airplane', b'automobile', b'bird', b'cat', b'deer', b'dog', b'frog', b'horse', b'ship', b'truck']
 
-def unpickle(file):
-    import pickle
-    with open(file, 'rb') as fo:
-        dict = pickle.load(fo, encoding='bytes')
-    return dict
+        
+        self.df = self.data[b'data'] #Df is the rgb colors
+    def unpickle(self, file):
+        import pickle
+        with open(file, 'rb') as fo:
+            dict = pickle.load(fo, encoding='bytes')
+        return dict
+    def load_image(self, index):
+
+        image = [[0] * 3 for _ in range(1024)]
+        for j in range(3):
+            for i in range(1024):
+                value = i + 1024 * j
+                image[i][j] = self.df[index][value]
+
+        # print(image)
+        image = np.array(image)
+        image = image.reshape(32, 32, 3)
+
+        # print("THis is the label", data[b'labels'])
+        plt.imshow(image)
+        plt.title(f"This is supposed to be a {self.header_arr[self.data[b'labels'][index]]}")
+        plt.show()
+        return -1
 
 
-headers = unpickle("C:/Users/fredy/Downloads/Zhang, Qin/cifar-10-batches-py/batches.meta")
-data = unpickle('C:/Users/fredy/Downloads/Zhang, Qin/cifar-10-batches-py/data_batch_1')
-header_arr = headers[b'label_names']
-df = data[b'data']
-def load_image(index):
 
-    image = [[0] * 3 for _ in range(1024)]
-    for j in range(3):
-        for i in range(1024):
-            value = i + 1024 * j
-            image[i][j] = df[index][value]
 
-    # print(image)
-    image = np.array(image)
-    image = image.reshape(32, 32, 3)
-
-    # print("THis is the label", data[b'labels'])
-    plt.imshow(image)
-    plt.title(f"This is supposed to be a {header_arr[data[b'labels'][index]]}")
-    plt.show()
-    return -1
-
-load_image(15)
+cifar = CIFAR(1)
+cifar.load_image(15)
 
 #Defining a 
 
